@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnel lab · Learn GekkZero</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vw 4vw;max-width:1050px;background:#f6f5ef;color:#142720;font:17px/1.5 system-ui}
+header,section,article{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header,small{font:600 13px monospace;letter-spacing:.07em;text-transform:uppercase}
+header{border-bottom:2px solid;padding-bottom:1rem}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;line-height:1.05;margin-bottom:1rem}
+p{max-width:68ch}section{margin:2rem 0}label{flex:1 1 210px}output{float:right;font-weight:700}input{width:100%;accent-color:#006747}
+figure{margin:0;padding:1rem;background:#102c25;color:white;border-radius:12px}svg{width:100%;display:block;font:16px monospace;fill:#fff}
+article{margin:1.5rem 0}div{flex:1 1 140px;border-top:1px solid;padding-top:.7rem}strong{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
+button{padding:.6rem 1rem;border:1px solid;border-radius:2rem;background:transparent;cursor:pointer;color:inherit;font:inherit}
+</style>
+<header><span>Learn GekkZero / 01</span><span>Simulated drive</span></header>
+<h1>How far did you drift?</h1>
+<p>The car holds 15 m/s. Its accelerometer reads a little high or low. Predict the error when satellite fixes return, then test your prediction.</p>
+<section>
+<label>Outage <output id="duration"></output><input id="seconds" type="range" min="10" max="120" step="5" value="60"></label>
+<label>Sensor bias <output id="offset"></output><input id="bias" type="range" min="-0.1" max="0.1" step="0.01" value="0.05"></label>
+<label>Fix σ <output id="noise"></output><input id="sigma" type="range" min="1" max="60" value="5"></label>
+</section>
+<figure><figcaption>Estimated position minus true position · metres</figcaption>
+<svg viewBox="0 0 650 266" role="img" aria-label="Signed position error over time before the returning fix">
+<g stroke="#55746b"><path d="M75 26H625 M75 124H625 M75 222H625"/></g>
+<text id="hi" x="6" y="31"></text><text x="6" y="129">0</text><text id="lo" x="6" y="227"></text>
+<text x="75" y="254">0 s</text><text id="end" text-anchor="end" x="625" y="254"></text>
+<polyline id="line" fill="none" stroke="#b3f58b" stroke-width="4"/>
+</svg></figure>
+<article aria-live="polite">
+<div><small>True distance</small><strong id="distance"></strong></div>
+<div><small>Exit error</small><strong id="before"></strong></div>
+<div><small>Kalman gain</small><strong id="gain"></strong></div>
+<div><small>After one fix</small><strong id="after"></strong></div>
+</article>
+<p>The returning fix is always 3 m ahead of truth. The predicted position has an assumed standard deviation of 20 m. Adjust the fix uncertainty σ to change how much weight the filter gives it. The chart rescales with the error.</p>
+<button id="reset">Reset experiment</button>
+<p><small>One-dimensional teaching model · separate from the Rust engine</small></p>
+<script src="model.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const show = (id, text) => el(id).textContent = text;
+function draw() {
+  const seconds = +el("seconds").value, bias = +el("bias").value, sigma = +el("sigma").value;
+  const r = simulate({seconds, bias, sigma});
+  const error = r.position - r.truth;
+  const scale = Math.max(5, 5 * Math.ceil(Math.abs(error)/5));
+  show("duration", seconds+" s"); show("offset", bias+" m/s²"); show("noise", sigma+" m");
+  show("hi", "+"+scale); show("lo", "−"+scale); show("end", seconds+" s");
+  el("line").setAttribute("points", r.points.map(p => (75+550*p.time/seconds)+","+(124-98*p.error/scale)).join(" "));
+  show("distance", r.truth+" m"); show("before", error.toFixed(2)+" m");
+  show("gain", r.gain.toFixed(3)); show("after", (r.corrected-r.truth).toFixed(2)+" m");
+}
+document.querySelectorAll("input").forEach(input => input.oninput = draw);
+el("reset").onclick = () => {
+  document.querySelectorAll("input").forEach(input => input.value = input.defaultValue);
+  draw();
+};
+draw();
+</script>
+</html>
