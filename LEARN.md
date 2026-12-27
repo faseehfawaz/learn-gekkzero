@@ -13,6 +13,13 @@ GPS is one of several satellite systems collectively called GNSS. A receiver can
 
 **Check:** The car still travels 900 m. The sensor now reports acceleration that never happened. Each second the estimator adds another 0.05 m/s to its speed.
 
+### Sensor glossary
+
+- **GNSS** — the family of satellite navigation systems (GPS is one of them) that provide position fixes.
+- **Fix** — a single position estimate reported by a receiver at a moment in time.
+- **IMU** — an inertial measurement unit; it measures specific force (acceleration) and angular rate (rotation).
+- **Bias** — a constant offset in a sensor's readings, such as reporting +0.05 m/s² when true acceleration is zero.
+
 ## 2. Dead reckoning
 
 Dead reckoning advances an earlier position using estimated motion. Build the update in the console. For constant acceleration during a step, use the speed at the **start** of the step.
