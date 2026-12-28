@@ -12,6 +12,8 @@ p{max-width:68ch}section{margin:2rem 0}label{flex:1 1 210px}output{float:right;f
 figure{margin:0;padding:1rem;background:#102c25;color:white;border-radius:12px}svg{width:100%;display:block;font:16px monospace;fill:#fff}
 article{margin:1.5rem 0}div{flex:1 1 140px;border-top:1px solid;padding-top:.7rem}strong{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
 button{padding:.6rem 1rem;border:1px solid;border-radius:2rem;background:transparent;cursor:pointer;color:inherit;font:inherit}
+details{margin-top:1rem}summary{cursor:pointer}table{margin-top:1rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left}th,td{padding:.3rem 2rem .3rem 0;border-bottom:1px solid #55746b;text-align:right}
 </style>
 <header><span>Learn GekkZero / 01</span><span>Simulated drive</span></header>
 <h1>How far did you drift?</h1>
@@ -27,7 +29,13 @@ button{padding:.6rem 1rem;border:1px solid;border-radius:2rem;background:transpa
 <text id="hi" x="6" y="31"></text><text x="6" y="129">0</text><text id="lo" x="6" y="227"></text>
 <text x="75" y="254">0 s</text><text id="end" text-anchor="end" x="625" y="254"></text>
 <polyline id="line" fill="none" stroke="#b3f58b" stroke-width="4"/>
-</svg></figure>
+</svg>
+<details><summary>Show chart values as a table</summary>
+<table>
+<caption>Values every 10 seconds and at the final sample</caption>
+<thead><tr><th scope="col">Time (s)</th><th scope="col">Signed position error (m)</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></details></figure>
 <article aria-live="polite">
 <div><small>True distance</small><strong id="distance"></strong></div>
 <div><small>Exit error</small><strong id="before"></strong></div>
@@ -49,6 +57,8 @@ function draw() {
   show("duration", seconds+" s"); show("offset", bias+" m/s²"); show("noise", sigma+" m");
   show("hi", "+"+scale); show("lo", "−"+scale); show("end", seconds+" s");
   el("line").setAttribute("points", r.points.map(p => (75+550*p.time/seconds)+","+(124-98*p.error/scale)).join(" "));
+  const samples = r.points.filter((p, i) => p.time % 10 === 0 || i === r.points.length - 1);
+  el("rows").innerHTML = samples.map(p => `<tr><th scope="row">${p.time}</th><td>${p.error.toFixed(2)}</td></tr>`).join("");
   show("distance", r.truth+" m"); show("before", error.toFixed(2)+" m");
   show("gain", r.gain.toFixed(3)); show("after", (r.corrected-r.truth).toFixed(2)+" m");
 }
